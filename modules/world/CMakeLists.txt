@@ -2,6 +2,10 @@ set(the_description "All OpenCV modules")
 set(OPENCV_MODULE_IS_PART_OF_WORLD FALSE)
 set(BUILD_opencv_world_INIT OFF)
 
+ocv_option(OPENCV_WORLD_PCH_INCLUDE_CORE
+  "Include public core.hpp in the native MSVC world PCH (experimental)" OFF
+  VISIBLE_IF BUILD_opencv_world)
+
 if(NOT BUILD_SHARED_LIBS)
   set(OPENCV_MODULE_TYPE STATIC)
   set(OPENCV_WORLD_FLAGS_PROPERTY STATIC_LIBRARY_FLAGS)
@@ -104,6 +108,27 @@ ocv_create_module(${link_deps})
 
 if(world_msvc_pch)
   target_precompile_headers(${the_module} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/src/stl_pch.hpp>")
+  if(OPENCV_WORLD_PCH_INCLUDE_CORE)
+    # Public core headers are opt-in: unlike STL headers, they can be affected
+    # by source-local feature macros. Keep dispatch and custom compiler
+    # contexts outside this PCH.
+    foreach(m ${OPENCV_MODULE_${the_module}_DEPS})
+      foreach(src ${OPENCV_MODULE_${m}_SOURCES_DISPATCHED})
+        set_source_files_properties("${src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+      endforeach()
+    endforeach()
+    get_target_property(world_sources ${the_module} SOURCES)
+    foreach(src ${world_sources})
+      get_source_file_property(src_flags "${src}" COMPILE_FLAGS)
+      get_source_file_property(src_options "${src}" COMPILE_OPTIONS)
+      get_source_file_property(src_definitions "${src}" COMPILE_DEFINITIONS)
+      if(src_flags OR src_options OR src_definitions)
+        set_source_files_properties("${src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+      endif()
+    endforeach()
+    target_precompile_headers(${the_module} PRIVATE
+      "$<$<COMPILE_LANGUAGE:CXX>:${OpenCV_SOURCE_DIR}/modules/core/include/opencv2/core.hpp>")
+  endif()
   set(OPENCV_WORLD_PCH_ENABLED ON PARENT_SCOPE)
 endif()
 
