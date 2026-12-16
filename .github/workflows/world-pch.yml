@@ -1,0 +1,22 @@
+name: Fork MSVC world PCH
+on:
+  workflow_dispatch:
+  push:
+    branches: [delivery/msvc-world-pch-20261216]
+permissions:
+  contents: read
+concurrency:
+  group: fork-world-pch-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  world:
+    if: github.repository == 'yeelam-gordon/opencv'
+    runs-on: windows-11-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Combined STL and public-core PCH with shared compiler budget
+        shell: pwsh
+        run: .\.github\scripts\build-world-pch.ps1 -BuildDirectory "$env:RUNNER_TEMP\world-pch"
