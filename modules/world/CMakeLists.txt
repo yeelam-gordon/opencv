@@ -115,7 +115,11 @@ if(ENABLE_WORLD_PRECOMPILED_HEADERS AND world_pch_enabled
   # Use the same native CMake PCH mechanism as OpenCVPCHSupport.cmake, but
   # only for C++: world may also contain C, CUDA and other language sources.
   target_precompile_headers(${the_module} PRIVATE
-    "$<$<COMPILE_LANGUAGE:CXX>:${OpenCV_SOURCE_DIR}/modules/core/include/opencv2/core.hpp>")
+    "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/src/stl_pch.hpp>")
+  if(OPENCV_WORLD_PCH_INCLUDE_CORE)
+    target_precompile_headers(${the_module} PRIVATE
+      "$<$<COMPILE_LANGUAGE:CXX>:${OpenCV_SOURCE_DIR}/modules/core/include/opencv2/core.hpp>")
+  endif()
 endif()
 
 if(";${OPENCV_MODULES_BUILD};" MATCHES ";opencv_viz;" AND OPENCV_MODULE_opencv_viz_IS_PART_OF_WORLD AND NOT (VTK_VERSION VERSION_LESS "8.90.0"))
