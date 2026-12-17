@@ -5,6 +5,7 @@
 // Third party copyrights are property of their respective owners.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_recurrent.hpp>
 #include "layers_common.hpp"
 #include "cpu_kernels/recurrent_activations.hpp"
 #include <opencv2/dnn/shape_utils.hpp>

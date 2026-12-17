@@ -3,6 +3,8 @@
 // of this distribution and at http://opencv.org/license.html.
 
 #include "precomp.hpp"
+#include <opencv2/dnn/detail/layers_arithmetic.hpp>
+#include <opencv2/dnn/detail/layers_shape.hpp>
 #include "net_impl.hpp"
 
 namespace cv { namespace dnn {

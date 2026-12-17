@@ -5,6 +5,7 @@
 // Third party copyrights are property of their respective owners.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_detection.hpp>
 
 // Dispatch infrastructure for the SIMD GridSample kernels.
 #include "cpu_kernels/gridsample_kernels.simd.hpp"

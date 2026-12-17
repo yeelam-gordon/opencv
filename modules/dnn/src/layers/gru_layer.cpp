@@ -1,4 +1,5 @@
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_recurrent.hpp>
 #include <opencv2/dnn/shape_utils.hpp>
 #include "layers_common.hpp"
 #include "cpu_kernels/recurrent_activations.hpp"

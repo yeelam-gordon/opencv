@@ -10,6 +10,8 @@ Implementation of Scale layer.
 */
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_arithmetic.hpp>
+#include <opencv2/dnn/detail/layers_detection.hpp>
 #include "layers_common.hpp"
 #include "../op_cuda.hpp"
 #include "../op_inf_engine.hpp"

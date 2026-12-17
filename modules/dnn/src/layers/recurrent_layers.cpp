@@ -41,6 +41,7 @@
 //M*/
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_recurrent.hpp>
 #include <iostream>
 #include <cmath>
 #include <opencv2/dnn/shape_utils.hpp>

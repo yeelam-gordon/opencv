@@ -41,6 +41,7 @@
 //M*/
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_shape.hpp>
 #include "../op_cuda.hpp"
 #include "layers_common.hpp"
 

@@ -7,6 +7,12 @@
 // Fuses multi-head attention subgraphs into a single Attention layer.
 
 #include "precomp.hpp"
+#include <opencv2/dnn/detail/layers_arithmetic.hpp>
+#include <opencv2/dnn/detail/layers_indexing.hpp>
+#include <opencv2/dnn/detail/layers_matrix.hpp>
+#include <opencv2/dnn/detail/layers_pooling.hpp>
+#include <opencv2/dnn/detail/layers_shape.hpp>
+#include <opencv2/dnn/detail/layers_unary.hpp>
 #include "net_impl.hpp"
 
 namespace cv { namespace dnn {

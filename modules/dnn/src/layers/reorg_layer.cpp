@@ -41,9 +41,10 @@
 //M*/
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_detection.hpp>
+#include <opencv2/dnn/detail/layers_shape.hpp>
 
 #include <opencv2/dnn/shape_utils.hpp>
-#include <opencv2/dnn/all_layers.hpp>
 
 #ifdef HAVE_OPENCL
 #include "opencl_kernels_dnn.hpp"

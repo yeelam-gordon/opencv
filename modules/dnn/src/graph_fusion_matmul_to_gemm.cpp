@@ -34,6 +34,8 @@
 // into B and the bias, so it costs nothing at run time. Only done when alpha == beta == 1.
 
 #include "precomp.hpp"
+#include <opencv2/dnn/detail/layers_arithmetic.hpp>
+#include <opencv2/dnn/detail/layers_matrix.hpp>
 #include "net_impl.hpp"
 
 namespace cv { namespace dnn {

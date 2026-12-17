@@ -25,6 +25,7 @@
 //   - All Gemms have identical (alpha, beta, trans_a, trans_b) and matching K.
 
 #include "precomp.hpp"
+#include <opencv2/dnn/detail/layers_matrix.hpp>
 #include "net_impl.hpp"
 
 namespace cv { namespace dnn {

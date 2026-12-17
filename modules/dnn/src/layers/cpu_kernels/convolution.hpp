@@ -6,7 +6,7 @@
 #define OPENCV_FAST_CONVOLUTION_HPP
 
 #include "opencv2/core/hal/intrin.hpp"
-#include "opencv2/dnn/all_layers.hpp"
+#include "opencv2/dnn/detail/layers_common.hpp"
 
 #ifndef CONV_PRAM
 #define CONV_PRAM

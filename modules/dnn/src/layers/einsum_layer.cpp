@@ -5,6 +5,8 @@
 #include <inttypes.h>
 #include <opencv2/dnn/shape_utils.hpp>
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_matrix.hpp>
+#include <opencv2/dnn/detail/layers_pooling.hpp>
 #include "../ie_ngraph.hpp"
 #include "layers_common.hpp"
 #include "cpu_kernels/fast_gemm.hpp"

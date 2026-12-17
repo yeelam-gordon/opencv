@@ -3,6 +3,7 @@
 // of this distribution and at http://opencv.org/license.html.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_quantization.hpp>
 #include "layers_common.hpp"
 #include "../op_timvx.hpp"
 #include "../ie_ngraph.hpp"

@@ -19,6 +19,8 @@
 // in attention layouts merge.
 
 #include "precomp.hpp"
+#include <opencv2/dnn/detail/layers_indexing.hpp>
+#include <opencv2/dnn/detail/layers_shape.hpp>
 #include "net_impl.hpp"
 #include "layers/layers_common.hpp"
 

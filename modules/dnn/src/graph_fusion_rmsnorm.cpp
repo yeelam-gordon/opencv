@@ -8,6 +8,9 @@
 //   X * (1 / Sqrt(ReduceMean(Pow(X, 2), [-1]) + eps)) * scale  ->  RMSNormalization(X, scale)
 
 #include "precomp.hpp"
+#include <opencv2/dnn/detail/layers_arithmetic.hpp>
+#include <opencv2/dnn/detail/layers_pooling.hpp>
+#include <opencv2/dnn/detail/layers_unary.hpp>
 #include "net_impl.hpp"
 
 namespace cv { namespace dnn {

@@ -4,6 +4,7 @@
 // of this distribution and at http://opencv.org/license.html.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_quantization.hpp>
 #include "layers_common.hpp"
 #include "../net_impl.hpp"
 #include "../onnx/onnx_dtype_convert.hpp"

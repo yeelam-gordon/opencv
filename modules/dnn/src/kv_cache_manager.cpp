@@ -3,6 +3,7 @@
 // of this distribution and at http://opencv.org/license.html.
 
 #include "precomp.hpp"
+#include <opencv2/dnn/detail/layers_attention.hpp>
 #include "kv_cache_manager.hpp"
 #include "net_impl.hpp"
 

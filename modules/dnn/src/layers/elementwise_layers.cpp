@@ -41,6 +41,8 @@
 //M*/
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_activation.hpp>
+#include <opencv2/dnn/detail/layers_unary.hpp>
 #include "layers_common.hpp"
 #include "../net_impl.hpp"
 #include "cpu_kernels/blocked_pointwise.hpp"

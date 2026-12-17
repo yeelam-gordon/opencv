@@ -5,6 +5,8 @@
 // Third party copyrights are property of their respective owners.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_convolution.hpp>
+#include <opencv2/dnn/detail/layers_quantization.hpp>
 #include "../net_impl.hpp"
 #include "../layers/conv2_common.hpp"
 #include "opencv2/core/hal/intrin.hpp"

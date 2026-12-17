@@ -13,6 +13,8 @@
 // Symmetric on the second operand -> trans_b.
 
 #include "precomp.hpp"
+#include <opencv2/dnn/detail/layers_matrix.hpp>
+#include <opencv2/dnn/detail/layers_shape.hpp>
 #include "net_impl.hpp"
 
 namespace cv { namespace dnn {

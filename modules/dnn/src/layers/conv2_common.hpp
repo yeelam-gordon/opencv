@@ -5,7 +5,7 @@
 #ifndef __OPENCV_DNN_LAYERS_CONV2_COMMON_HPP__
 #define __OPENCV_DNN_LAYERS_CONV2_COMMON_HPP__
 
-#include <opencv2/dnn/all_layers.hpp>
+#include <opencv2/dnn/detail/layers_common.hpp>
 #include <algorithm>
 #include <cfloat>
 #include <array>

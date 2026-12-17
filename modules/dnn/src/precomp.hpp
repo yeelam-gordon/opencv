@@ -87,7 +87,7 @@
 
 #include <opencv2/core/utils/trace.hpp>
 #include <opencv2/dnn.hpp>
-#include <opencv2/dnn/all_layers.hpp>
+#include <opencv2/dnn/detail/layers_common.hpp>
 #include <opencv2/dnn/shape_utils.hpp>
 
 #include "dnn_common.hpp"

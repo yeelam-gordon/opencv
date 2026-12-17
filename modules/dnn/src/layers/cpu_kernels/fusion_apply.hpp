@@ -9,7 +9,7 @@
 
 #include "opencv2/core.hpp"
 #include "opencv2/core/hal/intrin.hpp"
-#include "opencv2/dnn/all_layers.hpp"
+#include "opencv2/dnn/detail/layers_common.hpp"
 #include "../../adjacency_graph.hpp"
 
 namespace cv { namespace dnn {

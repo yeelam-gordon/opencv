@@ -10,6 +10,7 @@ Implementation of Batch Normalization layer.
 */
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_convolution.hpp>
 #include "layers_common.hpp"
 #include "../net_impl.hpp"
 #include "../op_cuda.hpp"

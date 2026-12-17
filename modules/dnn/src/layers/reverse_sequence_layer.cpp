@@ -8,6 +8,7 @@
 // NOTE: time_axis/batch_axis must be 0 or 1 and must differ; input rank must be >= 2.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_recurrent.hpp>
 #include "layers_common.hpp"
 
 namespace cv {

@@ -3,6 +3,7 @@
 // of this distribution and at http://opencv.org/license.html.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_matrix.hpp>
 #include "../net_impl.hpp"
 #include "cpu_kernels/fusion_apply.hpp"
 

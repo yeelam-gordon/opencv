@@ -3,6 +3,7 @@
 // of this distribution and at http://opencv.org/license.html.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_recurrent.hpp>
 #include <cmath>
 #include <opencv2/dnn/shape_utils.hpp>
 #include "layers_common.hpp"

@@ -10,6 +10,7 @@
 */
 
 #include "../../precomp.hpp"
+#include <opencv2/dnn/detail/layers_activation.hpp>
 #include "convolution.hpp"
 
 #include "conv_block.simd.hpp"

@@ -5,6 +5,7 @@
 // Third party copyrights are property of their respective owners.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_matrix.hpp>
 
 #include <opencv2/dnn/shape_utils.hpp>
 #include "cpu_kernels/matmulnbits_kernels.hpp"

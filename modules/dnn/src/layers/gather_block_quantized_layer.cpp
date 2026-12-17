@@ -5,6 +5,7 @@
 // Third party copyrights are property of their respective owners.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_indexing.hpp>
 #include "layers_common.hpp"
 
 // com.microsoft GatherBlockQuantized (contrib op, since com.microsoft opset 1):

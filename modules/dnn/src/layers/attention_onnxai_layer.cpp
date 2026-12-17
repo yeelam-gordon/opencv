@@ -3,6 +3,7 @@
 // of this distribution and at http://opencv.org/license.html.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_attention.hpp>
 #include "cpu_kernels/fast_gemm.hpp"
 #include "cpu_kernels/fast_attn.hpp"
 

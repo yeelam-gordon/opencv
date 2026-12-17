@@ -6,6 +6,7 @@
 // Third party copyrights are property of their respective owners.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_unary.hpp>
 #include "layers_common.hpp"
 
 #include <type_traits>

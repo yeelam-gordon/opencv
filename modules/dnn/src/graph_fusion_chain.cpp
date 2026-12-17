@@ -5,6 +5,11 @@
 // Third party copyrights are property of their respective owners.
 
 #include "precomp.hpp"
+#include <opencv2/dnn/detail/layers_arithmetic.hpp>
+#include <opencv2/dnn/detail/layers_convolution.hpp>
+#include <opencv2/dnn/detail/layers_normalization.hpp>
+#include <opencv2/dnn/detail/layers_pooling.hpp>
+#include <opencv2/dnn/detail/layers_shape.hpp>
 #include "net_impl.hpp"
 #include "adjacency_graph.hpp"
 

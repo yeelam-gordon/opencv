@@ -13,6 +13,7 @@
 // Declining is always safe, so the offer costs nothing.
 
 #include "precomp.hpp"
+#include <opencv2/dnn/detail/layers_arithmetic.hpp>
 #include "net_impl.hpp"
 #include "adjacency_graph.hpp"
 

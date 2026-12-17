@@ -40,6 +40,7 @@
 //M*/
 
 #include "precomp.hpp"
+#include <opencv2/dnn/all_layers.hpp>
 #include <opencv2/dnn/layer.details.hpp>
 
 #if defined(HAVE_PROTOBUF) && !defined(BUILD_PLUGIN)

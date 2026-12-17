@@ -5,6 +5,12 @@
 // Third party copyrights are property of their respective owners.
 
 #include "precomp.hpp"
+#include <opencv2/dnn/detail/layers_activation.hpp>
+#include <opencv2/dnn/detail/layers_arithmetic.hpp>
+#include <opencv2/dnn/detail/layers_convolution.hpp>
+#include <opencv2/dnn/detail/layers_matrix.hpp>
+#include <opencv2/dnn/detail/layers_pooling.hpp>
+#include <opencv2/dnn/detail/layers_quantization.hpp>
 #include "net_impl.hpp"
 
 namespace cv { namespace dnn {

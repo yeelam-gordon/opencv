@@ -7,6 +7,7 @@
 // Supported opsets: 24
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_indexing.hpp>
 #include <opencv2/dnn/shape_utils.hpp>
 #include <limits>
 #include <algorithm>

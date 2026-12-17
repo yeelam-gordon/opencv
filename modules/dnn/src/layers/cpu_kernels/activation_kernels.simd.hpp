@@ -4,7 +4,7 @@
 // Copyright (C) 2026, BigVision LLC, all rights reserved.
 // Third party copyrights are property of their respective owners.
 
-#include <opencv2/dnn/all_layers.hpp>
+#include <opencv2/dnn/detail/layers_common.hpp>
 #include <opencv2/dnn/shape_utils.hpp>
 #include "opencv2/core/hal/intrin.hpp"
 #include "opencv2/core/fast_math.hpp"

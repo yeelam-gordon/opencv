@@ -5,6 +5,7 @@
 // Copyright (C) 2018, Intel Corporation, all rights reserved.
 // Third party copyrights are property of their respective owners.
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_shape.hpp>
 #include "../op_cuda.hpp"
 
 #ifdef HAVE_CUDA

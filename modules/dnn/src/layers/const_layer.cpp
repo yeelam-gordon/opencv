@@ -6,6 +6,7 @@
 // Third party copyrights are property of their respective owners.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_recurrent.hpp>
 #include "../op_inf_engine.hpp"
 #include "../op_cuda.hpp"
 #include "layers_common.hpp"

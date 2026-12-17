@@ -41,6 +41,7 @@
 //M*/
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_pooling.hpp>
 #include "../adjacency_graph.hpp"
 #include "layers_common.hpp"
 #include "../op_cuda.hpp"

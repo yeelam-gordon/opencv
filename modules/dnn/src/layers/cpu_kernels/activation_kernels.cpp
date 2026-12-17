@@ -3,7 +3,7 @@
 // of this distribution and at http://opencv.org/license.html.
 
 #include "../../precomp.hpp"
-#include <opencv2/dnn/all_layers.hpp>
+#include <opencv2/dnn/detail/layers_common.hpp>
 #include "activation_kernels.simd.hpp"
 #include "layers/cpu_kernels/activation_kernels.simd_declarations.hpp"
 

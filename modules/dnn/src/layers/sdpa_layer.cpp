@@ -5,6 +5,7 @@
 // Third party copyrights are property of their respective owners.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_attention.hpp>
 #include "cpu_kernels/mlas_gemm.hpp"
 #include "cpu_kernels/flash_attention.hpp"
 

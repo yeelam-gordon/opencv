@@ -3,6 +3,7 @@
 // of this distribution and at http://opencv.org/license.html.
 
 #include "precomp.hpp"
+#include <opencv2/dnn/detail/layers_detection.hpp>
 #include "math_utils.hpp"
 #include <algorithm>
 #include <utility>

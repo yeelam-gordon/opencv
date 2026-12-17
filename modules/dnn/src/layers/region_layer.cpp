@@ -41,9 +41,9 @@
 //M*/
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_detection.hpp>
 #include "../op_cuda.hpp"
 #include <opencv2/dnn/shape_utils.hpp>
-#include <opencv2/dnn/all_layers.hpp>
 #include "../nms.inl.hpp"
 #include "cpu_kernels/softmax.hpp"
 

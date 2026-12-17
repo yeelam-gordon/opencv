@@ -5,6 +5,7 @@
 // Copyright (C) 2018, Intel Corporation, all rights reserved.
 // Third party copyrights are property of their respective owners.
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_detection.hpp>
 #include "../ie_ngraph.hpp"
 #include "layers_common.hpp"
 

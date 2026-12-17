@@ -3,6 +3,7 @@
 // of this distribution and at http://opencv.org/license.html.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_arithmetic.hpp>
 
 #include "../net_impl.hpp"
 #include "../adjacency_graph.hpp"

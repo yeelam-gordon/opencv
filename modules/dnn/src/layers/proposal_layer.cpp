@@ -5,6 +5,8 @@
 // Copyright (C) 2017, Intel Corporation, all rights reserved.
 // Third party copyrights are property of their respective owners.
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_detection.hpp>
+#include <opencv2/dnn/detail/layers_shape.hpp>
 #include "layers_common.hpp"
 #include "../op_inf_engine.hpp"
 

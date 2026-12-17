@@ -11,7 +11,7 @@
 #include <unordered_map>
 #include <vector>
 #include <opencv2/core.hpp>
-#include "opencv2/dnn/all_layers.hpp"   // ActivationFunc
+#include "opencv2/dnn/detail/layers_common.hpp"   // ActivationFunc
 
 namespace cv { namespace dnn {
 CV__DNN_INLINE_NS_BEGIN

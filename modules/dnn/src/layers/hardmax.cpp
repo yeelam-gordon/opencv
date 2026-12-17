@@ -1,6 +1,7 @@
 #include <inttypes.h>
 #include <opencv2/dnn/shape_utils.hpp>
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_pooling.hpp>
 #include "layers_common.hpp"
 
 namespace cv

@@ -3,6 +3,7 @@
 // of this distribution and at http://opencv.org/license.html.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_convolution.hpp>
 #include "layers_common.hpp"
 #include "conv2_common.hpp"
 #include "cpu_kernels/fast_gemm.hpp"

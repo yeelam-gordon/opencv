@@ -41,6 +41,7 @@
 //M*/
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_pooling.hpp>
 #include "layers_common.hpp"
 #include "../net_impl.hpp"
 #include "opencv2/core/hal/intrin.hpp"

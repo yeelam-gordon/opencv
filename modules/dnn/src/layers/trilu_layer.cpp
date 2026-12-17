@@ -3,6 +3,7 @@
 // of this distribution and at http://opencv.org/license.html.
 
 #include "../precomp.hpp"
+#include <opencv2/dnn/detail/layers_indexing.hpp>
 #include <opencv2/dnn/shape_utils.hpp>
 using namespace std;
 namespace cv { namespace dnn {
