@@ -624,6 +624,22 @@ Following options can be used to change installation layout for common scenarios
 
 TODO: need separate tutorials covering bindings builds
 
+### Native MSVC DNN precompiled header
+
+`OPENCV_WORLD_DNN_PCH` (default _OFF_) is an experimental second PCH for
+compatible DNN sources in the shared `opencv_world` Release build. It requires
+Visual Studio 18 2026, a native ARM64 developer environment with
+`-A ARM64 -T v143,version=14.44.35207`, `BUILD_opencv_world=ON`,
+`ENABLE_PRECOMPILED_HEADERS=ON`, and `OPENCV_WORLD_PCH_INCLUDE_CORE=OFF`.
+Other configurations keep the normal WORLD PCH. Keep the source and build
+outside `TEMP` and `TMP` so MSBuild tracks header dependencies.
+
+To check incremental behavior, build `opencv_world` twice with
+`--config Release`. The second build should neither compile nor link. Make
+a comment-only edit to `modules/dnn/include/opencv2/dnn/all_layers.hpp` and
+build again: the DNN PCH producer, its consumers, and other readers of that
+header should rebuild, but the STL PCH should not. Restore the header, rebuild,
+then verify that another build does no compilation or linking.
 
 ## Automated builds
 
