@@ -821,6 +821,11 @@ include(cmake/OpenCVFindLibsGrfmt.cmake)
 include(cmake/OpenCVFindHarfBuzz.cmake)
 include(cmake/OpenCVFindLibsGUI.cmake)
 include(cmake/OpenCVFindLibsVideo.cmake)
+# Reject this explicit WORLD opt-in combination before OpenCL discovery or module registration.
+if(BUILD_opencv_world AND OPENCV_WORLD_LAYER_PCH_TRIAL AND WITH_OPENCL)
+  message(FATAL_ERROR "OPENCV_WORLD_LAYER_PCH_TRIAL requires WITH_OPENCL=OFF before backend discovery")
+endif()
+
 include(cmake/OpenCVFindLibsPerf.cmake)
 include(cmake/OpenCVFindLAPACK.cmake)
 if(WITH_LAPACK)
