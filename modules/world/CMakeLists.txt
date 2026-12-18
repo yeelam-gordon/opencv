@@ -92,7 +92,9 @@ ocv_module_include_directories()
 #message(STATUS "${OPENCV_MODULE_${the_module}_SOURCES}")
 ocv_create_module(${link_deps})
 
-if(OPENCV_WORLD_PCH_SUPPORTED AND ENABLE_WORLD_PRECOMPILED_HEADERS AND saved_enable_pch
+if(saved_enable_pch
+    AND CMAKE_CXX_COMPILER_ID STREQUAL "MSVC"
+    AND NOT CMAKE_VERSION VERSION_LESS "3.16"
     AND NOT OPENCV_SKIP_CMAKE_BUILTIN_PCH)
   # Exclude sources with individual compiler settings (and dispatched sources
   # that carry per-file definitions/flags on Ninja/Makefiles; Visual Studio
@@ -112,11 +114,8 @@ if(OPENCV_WORLD_PCH_SUPPORTED AND ENABLE_WORLD_PRECOMPILED_HEADERS AND saved_ena
   # Use the same native CMake PCH mechanism as OpenCVPCHSupport.cmake, but
   # only for C++: world may also contain C, CUDA and other language sources.
   target_precompile_headers(${the_module} PRIVATE
-    "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/src/stl_pch.hpp>")
-  if(OPENCV_WORLD_PCH_INCLUDE_CORE)
-    target_precompile_headers(${the_module} PRIVATE
-      "$<$<COMPILE_LANGUAGE:CXX>:${OpenCV_SOURCE_DIR}/modules/core/include/opencv2/core.hpp>")
-  endif()
+    "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/src/stl_pch.hpp>"
+    "$<$<COMPILE_LANGUAGE:CXX>:${OpenCV_SOURCE_DIR}/modules/core/include/opencv2/core.hpp>")
 endif()
 
 if(";${OPENCV_MODULES_BUILD};" MATCHES ";opencv_viz;" AND OPENCV_MODULE_opencv_viz_IS_PART_OF_WORLD AND NOT (VTK_VERSION VERSION_LESS "8.90.0"))
