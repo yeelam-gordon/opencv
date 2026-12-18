@@ -487,6 +487,8 @@ OCV_OPTION(INSTALL_TESTS            "Install accuracy and performance test binar
 # ===================================================
 OCV_OPTION(ENABLE_CCACHE              "Use ccache"                                               (UNIX AND (CMAKE_GENERATOR MATCHES "Makefile" OR CMAKE_GENERATOR MATCHES "Ninja" OR CMAKE_GENERATOR MATCHES "Xcode")) )
 OCV_OPTION(ENABLE_PRECOMPILED_HEADERS "Use precompiled headers"                                  MSVC IF (MSVC OR (NOT IOS AND NOT XROS AND NOT CMAKE_CROSSCOMPILING) ) )
+OCV_OPTION(ENABLE_WORLD_PRECOMPILED_HEADERS "Use C++ precompiled headers for opencv_world (MSVC, CMake 3.16+)" OFF VISIBLE_IF CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND NOT CMAKE_VERSION VERSION_LESS "3.16")
+OCV_OPTION(OPENCV_WORLD_PCH_INCLUDE_CORE "Include public core.hpp in the MSVC world PCH (experimental)" OFF VISIBLE_IF ENABLE_WORLD_PRECOMPILED_HEADERS AND CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND NOT CMAKE_VERSION VERSION_LESS "3.16")
 OCV_OPTION(ENABLE_DELAYLOAD           "Enable delayed loading of OpenCV DLLs"                    OFF VISIBLE_IF MSVC AND BUILD_SHARED_LIBS)
 OCV_OPTION(ENABLE_SOLUTION_FOLDERS    "Solution folder in Visual Studio or in other IDEs"        (MSVC_IDE OR CMAKE_GENERATOR MATCHES Xcode) )
 OCV_OPTION(ENABLE_PROFILING           "Enable profiling in the GCC compiler (Add flags: -g -pg)" OFF  IF CV_GCC )
