@@ -98,6 +98,9 @@ if(OPENCV_DNN_MLAS_ENABLED AND TARGET opencv_dnn_mlas)
   endif()
 endif()
 
+include("${CMAKE_CURRENT_LIST_DIR}/WorldLayerTrial.cmake")
+world_layer_trial_split()
+
 ocv_glob_module_sources(HEADERS ${headers_list} SOURCES ${sources_list})
 
 ocv_module_include_directories()
@@ -149,3 +152,5 @@ endif()
 if(BUILD_opencv_highgui AND OPENCV_MODULE_opencv_highgui_IS_PART_OF_WORLD)
   ocv_highgui_configure_target()
 endif()
+
+world_layer_trial_finish()

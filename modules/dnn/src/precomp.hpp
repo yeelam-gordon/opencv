@@ -39,6 +39,10 @@
 //
 //M*/
 
+#if !defined(OPENCV_DNN_CPU_LAYER_PCH) || !defined(OPENCV_DNN_CPU_LAYER_PREFIX_INCLUDED)
+#if defined(OPENCV_DNN_CPU_LAYER_PCH)
+#define OPENCV_DNN_CPU_LAYER_PREFIX_INCLUDED
+#endif
 #if !defined(BUILD_PLUGIN)
 #include "cvconfig.h"
 #else
@@ -91,3 +95,4 @@
 #include <opencv2/dnn/shape_utils.hpp>
 
 #include "dnn_common.hpp"
+#endif
