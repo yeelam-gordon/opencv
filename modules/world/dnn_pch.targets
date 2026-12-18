@@ -1,0 +1,151 @@
+<!-- Imported only by opencv_world when OPENCV_WORLD_DNN_PCH is enabled. -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <_OpenCVDnnDirectory>$(MSBuildThisFileDirectory)..\dnn\src</_OpenCVDnnDirectory>
+  </PropertyGroup>
+
+  <UsingTask TaskName="OpenCVGroupDnnPch" TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Inputs ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <ProjectDirectory ParameterType="System.String" Required="true" />
+      <IntermediateDirectory ParameterType="System.String" Required="true" />
+      <DnnDirectory ParameterType="System.String" Required="true" />
+      <Updated ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.Collections" />
+      <Using Namespace="System.Collections.Generic" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Text" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        try {
+            const string Marker = "../precomp.hpp";
+            var comparer = StringComparer.OrdinalIgnoreCase;
+            var excludedMetadata = new HashSet<string>(new[] { "ObjectFileName", "PrecompiledHeader" }, comparer);
+            var dnnDirectory = Path.GetFullPath(DnnDirectory);
+            var dnnHeader = Path.Combine(dnnDirectory, "precomp.hpp");
+            if (!File.Exists(dnnHeader) || !Directory.Exists(ProjectDirectory))
+                throw new InvalidOperationException("The private DNN header or owning WORLD project is missing.");
+            if (!String.Equals(Environment.GetEnvironmentVariable("PROCESSOR_ARCHITECTURE"), "ARM64", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("The MSBuild process must be native ARM64.");
+            foreach (var name in new[] { "CL", "_CL_" })
+                if (!String.IsNullOrEmpty(Environment.GetEnvironmentVariable(name)))
+                    throw new InvalidOperationException("An ambient CL switch override is unsupported: " + name);
+
+            var shim = Path.Combine(ProjectDirectory, "dnn_pch", "Release-ARM64");
+            var intDir = Path.GetFullPath(Path.Combine(ProjectDirectory, IntermediateDirectory));
+            // VC's file tracker can ignore inputs and outputs under its temp root.
+            foreach (var folder in new[] { dnnDirectory, shim, intDir })
+                foreach (var key in new[] { "TEMP", "TMP" }) {
+                    var value = Environment.GetEnvironmentVariable(key);
+                    if (String.IsNullOrEmpty(value)) continue;
+                    var temp = Path.GetFullPath(value).TrimEnd('\\') + "\\";
+                    var candidate = Path.GetFullPath(folder).TrimEnd('\\') + "\\";
+                    if (candidate.StartsWith(temp, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("The VC file tracker can exclude TEMP/TMP input paths: " + folder);
+                }
+
+            var seedPath = Path.Combine(shim, "src", "dnn_shared_pch.cpp");
+            var markerPath = Path.Combine(shim, "precomp.hpp");
+            var fp = Path.Combine(intDir, "dnn_shared.pch");
+            var obj = Path.Combine(intDir, "dnn_shared_pch.obj");
+            var allPaths = new HashSet<string>(comparer);
+            ITaskItem stl = null;
+            foreach (var item in Inputs) {
+                var name = Path.GetFullPath(Path.Combine(ProjectDirectory, item.ItemSpec));
+                if (!allPaths.Add(name) || comparer.Equals(name, seedPath))
+                    throw new InvalidOperationException("Duplicate or reserved ClCompile input: " + name);
+                if (comparer.Equals(item.GetMetadata("PrecompiledHeader"), "Create")) {
+                    if (stl != null) throw new InvalidOperationException("Ambiguous existing PCH producers.");
+                    stl = item;
+                }
+                if (comparer.Equals(Path.GetFileName(item.GetMetadata("ObjectFileName")), Path.GetFileName(obj)) ||
+                    comparer.Equals(Path.GetFileName(item.GetMetadata("PrecompiledHeaderOutputFile")), Path.GetFileName(fp)))
+                    throw new InvalidOperationException("Reserved DNN PCH outputs already assigned to " + name);
+            }
+            if (stl == null || !comparer.Equals(Path.GetFileName(stl.ItemSpec), "cmake_pch.cxx"))
+                throw new InvalidOperationException("Expected one stock CMake STL PCH producer.");
+            var existingMarker = stl.GetMetadata("PrecompiledHeaderFile");
+            var forced = stl.GetMetadata("ForcedIncludeFiles").Split(new[] {';'}, StringSplitOptions.RemoveEmptyEntries);
+            if (!Path.IsPathRooted(existingMarker) || !File.Exists(existingMarker) || forced.Length != 1 ||
+                !comparer.Equals(Path.GetFullPath(forced[0]), Path.GetFullPath(existingMarker)))
+                throw new InvalidOperationException("Expected the same sole, absolute STL /FI and /Yc marker.");
+            var options = new Regex(@"(?:^|\s)[/-](?:Yc|Yu|Fp(?!:)|FI)", RegexOptions.IgnoreCase);
+            if (options.IsMatch(stl.GetMetadata("AdditionalOptions")))
+                throw new InvalidOperationException("Explicit PCH flags in AdditionalOptions are unsupported.");
+            var expected = stl.CloneCustomMetadata();
+            var outputs = new List<ITaskItem>();
+            // Only whitespace and complete comments can precede the include.
+            var initial = new Regex(@"\A(?>\s+|/\*[\s\S]*?\*/|//[^\r\n]*)*#include[ \t]+""\.\./precomp\.hpp""[ \t]*(?=\r?\n|$)",
+                                    RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
+            foreach (var item in Inputs) {
+                var path = Path.GetFullPath(Path.Combine(ProjectDirectory, item.ItemSpec));
+                if (!path.StartsWith(dnnDirectory + "\\", StringComparison.OrdinalIgnoreCase) ||
+                    (!path.EndsWith(".cpp", StringComparison.OrdinalIgnoreCase) &&
+                     !path.EndsWith(".cxx", StringComparison.OrdinalIgnoreCase)) ||
+                    !comparer.Equals(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path), Marker)), dnnHeader))
+                    continue;
+                var prefix = initial.Match(File.ReadAllText(path));
+                if (!prefix.Success || Regex.IsMatch(prefix.Value, @"\\[ \t]*\r?\n"))
+                    continue;
+                if (!comparer.Equals(item.GetMetadata("PrecompiledHeader"), "Use"))
+                    throw new InvalidOperationException("Eligible first marker without STL /Yu: " + path);
+                var actual = item.CloneCustomMetadata();
+                var names = new HashSet<string>(comparer);
+                foreach (DictionaryEntry field in expected) names.Add((string)field.Key);
+                foreach (DictionaryEntry field in actual) names.Add((string)field.Key);
+                foreach (var name in names) {
+                    if (excludedMetadata.Contains(name)) continue;
+                    if (!String.Equals(stl.GetMetadata(name), item.GetMetadata(name), StringComparison.Ordinal))
+                        throw new InvalidOperationException("DNN compile context mismatch (" + name + "): " + path);
+                }
+                var updated = new TaskItem(item);
+                updated.SetMetadata("PrecompiledHeaderFile", Marker);
+                updated.SetMetadata("PrecompiledHeaderOutputFile", fp);
+                outputs.Add(updated);
+            }
+            if (outputs.Count == 0) throw new InvalidOperationException("No compatible DNN prefix found.");
+            var producer = new TaskItem(seedPath, expected);
+            producer.SetMetadata("PrecompiledHeaderFile", Marker);
+            producer.SetMetadata("PrecompiledHeaderOutputFile", fp);
+            producer.SetMetadata("ObjectFileName", obj);
+            if (!comparer.Equals(producer.GetMetadata("PrecompiledHeader"), "Create"))
+                throw new InvalidOperationException("The DNN producer did not inherit Create metadata.");
+            outputs.Insert(0, producer);
+            Directory.CreateDirectory(Path.GetDirectoryName(seedPath));
+            // Preserve timestamps on incremental builds.
+            Action<string, string> write = (file, value) => {
+                if (!File.Exists(file) || !String.Equals(File.ReadAllText(file), value, StringComparison.Ordinal))
+                    File.WriteAllText(file, value, new UTF8Encoding(false));
+            };
+            write(markerPath, "#include \"" + dnnHeader.Replace('\\', '/') + "\"\r\n");
+            write(seedPath, "#include \"" + Marker + "\"\r\n");
+            Updated = outputs.ToArray();
+        } catch (Exception error) {
+            Log.LogErrorFromException(error, false);
+            return false;
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="OpenCVApplyDnnPch" BeforeTargets="PrepareForBuild"
+          Condition="'$(Configuration)' == 'Release' and '$(DesignTimeBuild)' != 'true'">
+    <Error Condition="'$(Platform)' != 'ARM64' or '$(PlatformToolset)' != 'v143'
+                      or '$(VCToolsVersion)' != '14.44.35207' or ('$(CLToolExe)' != '' and '$(CLToolExe)' != 'cl.exe')
+                      or '$(CLToolPath)' != '' or '$(VSCMD_ARG_TGT_ARCH)' != 'arm64'"
+           Text="OPENCV_WORLD_DNN_PCH requires native ARM64 v143 14.44.35207." />
+    <Error Condition="'$(ForceImportAfterCppTargets)' != ''"
+           Text="OPENCV_WORLD_DNN_PCH cannot combine with ForceImportAfterCppTargets." />
+    <OpenCVGroupDnnPch Inputs="@(ClCompile)" ProjectDirectory="$(MSBuildProjectDirectory)"
+                       IntermediateDirectory="$(IntDir)" DnnDirectory="$(_OpenCVDnnDirectory)">
+      <Output TaskParameter="Updated" ItemName="_OpenCVDnnPchItems" />
+    </OpenCVGroupDnnPch>
+    <ItemGroup>
+      <ClCompile Remove="@(_OpenCVDnnPchItems)" />
+      <ClCompile Include="@(_OpenCVDnnPchItems)" />
+    </ItemGroup>
+  </Target>
+</Project>

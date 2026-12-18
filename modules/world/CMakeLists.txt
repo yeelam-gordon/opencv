@@ -2,6 +2,9 @@ set(the_description "All OpenCV modules")
 set(OPENCV_MODULE_IS_PART_OF_WORLD FALSE)
 set(BUILD_opencv_world_INIT OFF)
 
+option(OPENCV_WORLD_DNN_PCH
+  "Use a separate DNN PCH for native MSVC ARM64 Release opencv_world (experimental)" OFF)
+
 ocv_option(OPENCV_WORLD_PCH_INCLUDE_CORE
   "Include public core.hpp in the native MSVC world PCH (experimental)" OFF
   VISIBLE_IF BUILD_opencv_world)
@@ -130,6 +133,25 @@ if(world_msvc_pch)
       "$<$<COMPILE_LANGUAGE:CXX>:${OpenCV_SOURCE_DIR}/modules/core/include/opencv2/core.hpp>")
   endif()
   set(OPENCV_WORLD_PCH_ENABLED ON PARENT_SCOPE)
+endif()
+
+if(OPENCV_WORLD_DNN_PCH)
+  if(NOT world_msvc_pch OR OPENCV_WORLD_PCH_INCLUDE_CORE OR NOT BUILD_SHARED_LIBS
+      OR NOT "opencv_dnn" IN_LIST OPENCV_MODULE_${the_module}_DEPS
+      OR NOT CMAKE_GENERATOR STREQUAL "Visual Studio 18 2026"
+      OR NOT CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL "ARM64"
+      OR NOT CMAKE_VS_PLATFORM_NAME STREQUAL "ARM64"
+      OR NOT CMAKE_VS_PLATFORM_TOOLSET STREQUAL "v143"
+      OR NOT CMAKE_GENERATOR_TOOLSET MATCHES "(^|,)version=14[.]44[.]35207(,|$)")
+    message(FATAL_ERROR "OPENCV_WORLD_DNN_PCH requires shared WORLD with DNN and the STL-only WORLD PCH, Visual Studio 18 ARM64, and v143 version 14.44.35207")
+  endif()
+  get_target_property(world_imports ${the_module} VS_PROJECT_IMPORT)
+  get_target_property(world_after_import ${the_module} VS_GLOBAL_ForceImportAfterCppTargets)
+  if(world_imports OR world_after_import)
+    message(FATAL_ERROR "OPENCV_WORLD_DNN_PCH cannot combine with an existing WORLD project import")
+  endif()
+  set_property(TARGET ${the_module} PROPERTY VS_PROJECT_IMPORT
+    "${CMAKE_CURRENT_SOURCE_DIR}/dnn_pch.targets")
 endif()
 
 if(";${OPENCV_MODULES_BUILD};" MATCHES ";opencv_viz;" AND OPENCV_MODULE_opencv_viz_IS_PART_OF_WORLD AND NOT (VTK_VERSION VERSION_LESS "8.90.0"))
