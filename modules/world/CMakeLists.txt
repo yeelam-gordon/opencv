@@ -92,9 +92,7 @@ ocv_module_include_directories()
 #message(STATUS "${OPENCV_MODULE_${the_module}_SOURCES}")
 ocv_create_module(${link_deps})
 
-if(ENABLE_WORLD_PRECOMPILED_HEADERS AND saved_enable_pch
-    AND CMAKE_CXX_COMPILER_ID STREQUAL "MSVC"
-    AND NOT CMAKE_VERSION VERSION_LESS "3.16"
+if(OPENCV_WORLD_PCH_SUPPORTED AND ENABLE_WORLD_PRECOMPILED_HEADERS AND saved_enable_pch
     AND NOT OPENCV_SKIP_CMAKE_BUILTIN_PCH)
   # Exclude sources with individual compiler settings (and dispatched sources
   # that carry per-file definitions/flags on Ninja/Makefiles; Visual Studio
