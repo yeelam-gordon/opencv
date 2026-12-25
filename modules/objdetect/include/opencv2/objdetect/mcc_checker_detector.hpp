@@ -30,7 +30,14 @@
 #define OPENCV_OBJDETECT_MCC_CHECKER_DETECTOR_HPP
 #include <opencv2/core.hpp>
 #ifdef HAVE_OPENCV_DNN
-#include <opencv2/dnn.hpp>
+# ifdef OPENCV_WORLD_LEAN_INCLUDES
+#  include <opencv2/dnn/version.hpp>
+namespace cv { namespace dnn { CV__DNN_INLINE_NS_BEGIN
+class CV_EXPORTS Net;
+CV__DNN_INLINE_NS_END }}
+# else
+#  include <opencv2/dnn.hpp>
+# endif
 #endif
 #include <opencv2/imgproc.hpp>
 

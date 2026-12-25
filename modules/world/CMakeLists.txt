@@ -90,6 +90,17 @@ ocv_module_include_directories()
 #message(STATUS "${OPENCV_MODULE_${the_module}_SOURCES}")
 ocv_create_module(${link_deps})
 
+if(OPENCV_WORLD_MSVC_LEAN)
+  if(NOT MSVC_IDE OR NOT OPENCV_WORLD_MSVC_BATCH OR NOT saved_enable_pch OR NOT PCHSupport_FOUND
+      OR OPENCV_SKIP_CMAKE_BUILTIN_PCH OR CMAKE_DISABLE_PRECOMPILE_HEADERS OR HAVE_CUDA OR HAVE_OPENCL
+      OR NOT OPENCV_MODULE_opencv_dnn_IS_PART_OF_WORLD OR NOT OPENCV_MODULE_opencv_imgproc_IS_PART_OF_WORLD)
+    message(FATAL_ERROR "The lean WORLD experiment requires the ARM64 MSBuild CPU recipe with DNN, imgproc, batching and PCH")
+  endif()
+  target_compile_definitions(${the_module} PRIVATE OPENCV_WORLD_LEAN_INCLUDES)
+  set_property(TARGET ${the_module} APPEND PROPERTY VS_PROJECT_IMPORT
+      "${CMAKE_CURRENT_SOURCE_DIR}/msvc/WorldOwners.targets")
+endif()
+
 if(OPENCV_WORLD_MSVC_BATCH AND NOT HAVE_CUDA)
   # Amortize repeated dllexport code generation without mixing private module headers.
   function(ocv_world_batch_sources)

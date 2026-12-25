@@ -1,0 +1,28 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Load dependency declarations without re-exporting their inline members.
+       Keep the regular PCH first and leave defining translation units alone. -->
+  <Target Name="OpenCvPrivateIncludes" BeforeTargets="ClCompile"
+          Condition="'$(MSBuildProjectName)'=='opencv_world' and '$(Configuration)'=='Release'">
+    <ItemGroup>
+      <ClCompile Condition="'%(ClCompile.PrecompiledHeader)'=='Use' and '%(ClCompile.IncludeInUnityFile)'!='true'">
+        <_CvModule>$([System.Text.RegularExpressions.Regex]::Match('%(ClCompile.FullPath)', '(?i)(?:\\modules\\(?!world\\)|\\unity_)([a-z0-9]+)(?=\\|_)').Groups[1].Value)</_CvModule>
+      </ClCompile>
+      <ClCompile Condition="'%(ClCompile._CvModule)'=='core' and !$([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile.Filename)', '^(opengl|ocl|va_intel)$'))">
+        <ForcedIncludeFiles>%(ClCompile.ForcedIncludeFiles);$(MSBuildThisFileDirectory)consumer-graphics.hpp</ForcedIncludeFiles>
+      </ClCompile>
+      <ClCompile Condition="'%(ClCompile._CvModule)'=='dnn'">
+        <ForcedIncludeFiles Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile.Filename)', '^unity_dnn_(layers_|int8layers_|vkcom_)|^(?!unity_)(?!backend$|registry$|dnn$)'))">%(ClCompile.ForcedIncludeFiles);$(MSBuildThisFileDirectory)consumer-dnn.hpp</ForcedIncludeFiles>
+        <ForcedIncludeFiles Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile.Filename)', '^unity_dnn_(_|tokenizer|tflite|onnx)|^(backend|registry|dnn)$'))">%(ClCompile.ForcedIncludeFiles);$(MSBuildThisFileDirectory)consumer-image.hpp</ForcedIncludeFiles>
+      </ClCompile>
+      <ClCompile Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile._CvModule)', '^(video|objdetect|ptcloud|features|stitching|calib)$'))">
+        <ForcedIncludeFiles>%(ClCompile.ForcedIncludeFiles);$(MSBuildThisFileDirectory)consumer-ocl.hpp;$(MSBuildThisFileDirectory)consumer-dnn.hpp</ForcedIncludeFiles>
+      </ClCompile>
+      <ClCompile Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(ClCompile._CvModule)', '^(imgcodecs|videoio|photo|highgui|stereo)$'))">
+        <ForcedIncludeFiles>%(ClCompile.ForcedIncludeFiles);$(MSBuildThisFileDirectory)consumer-image.hpp</ForcedIncludeFiles>
+      </ClCompile>
+      <ClCompile Condition="'%(ClCompile._CvModule)'=='geometry'">
+        <ForcedIncludeFiles>%(ClCompile.ForcedIncludeFiles);$(MSBuildThisFileDirectory)consumer-ocl.hpp</ForcedIncludeFiles>
+      </ClCompile>
+    </ItemGroup>
+  </Target>
+</Project>

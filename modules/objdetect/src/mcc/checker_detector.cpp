@@ -27,6 +27,9 @@
  */
 
 #include "precomp.hpp"
+#ifdef HAVE_OPENCV_DNN
+#include <opencv2/dnn.hpp>
+#endif
 
 #include "checker_detector.hpp"
 #include "graph_cluster.hpp"

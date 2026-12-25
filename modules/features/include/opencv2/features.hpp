@@ -50,7 +50,7 @@
 #include "opencv2/flann/miniflann.hpp"
 #endif
 
-#ifdef HAVE_OPENCV_DNN
+#if defined(HAVE_OPENCV_DNN) && !defined(OPENCV_WORLD_LEAN_INCLUDES)
 #include "opencv2/dnn.hpp"
 #endif
 

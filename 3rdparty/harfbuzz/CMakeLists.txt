@@ -26,6 +26,11 @@ file(GLOB_RECURSE lib_hdrs src/*.h src/*.hh)
 # and variable fonts (HB_NO_VAR). No platform backends (CoreText/DirectWrite/...).
 
 add_library(${HARFBUZZ_LIBRARY} STATIC ${OPENCV_3RDPARTY_EXCLUDE_FROM_ALL} ${lib_srcs} ${lib_hdrs})
+if(OPENCV_WORLD_MSVC_LEAN AND BUILD_opencv_world)
+  set_target_properties(${HARFBUZZ_LIBRARY} PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 5)
+  # Keep the heaviest shaping and font code independently schedulable.
+  set_source_files_properties(src/hb-ot-layout.cc src/hb-ot-font.cc PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+endif()
 
 target_compile_definitions(${HARFBUZZ_LIBRARY} PRIVATE
     HB_TINY
