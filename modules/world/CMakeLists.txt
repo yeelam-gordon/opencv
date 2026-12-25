@@ -90,6 +90,35 @@ ocv_module_include_directories()
 #message(STATUS "${OPENCV_MODULE_${the_module}_SOURCES}")
 ocv_create_module(${link_deps})
 
+if(OPENCV_WORLD_MSVC_BATCH AND NOT HAVE_CUDA)
+  # Amortize repeated dllexport code generation without mixing private module headers.
+  function(ocv_world_batch_sources)
+    set_target_properties(${the_module} PROPERTIES UNITY_BUILD ON UNITY_BUILD_MODE GROUP)
+    get_target_property(world_sources ${the_module} SOURCES)
+    foreach(src IN LISTS world_sources)
+      string(FIND "${src}" "${OpenCV_SOURCE_DIR}/modules/" module_prefix)
+      if(module_prefix EQUAL 0 AND
+          src MATCHES "/modules/(dnn|stitching|geometry|ptcloud|photo|objdetect|features)/src/([a-z0-9_]+/)?[^/]+\\.cpp$")
+        set(family "${CMAKE_MATCH_1}_${CMAKE_MATCH_2}")
+        string(REPLACE "/" "" family "${family}")
+        if(NOT DEFINED count_${family})
+          set(count_${family} 0)
+        endif()
+        math(EXPR batch "${count_${family}} / 6")
+        # Keep conflicting file-local helpers and SIMD dispatch macros isolated.
+        if(NOT src MATCHES "/(mapped_file_win32|recurrent2?_layers|topk2?_layer|is_nan_layer|clip_layer|gridsample_layer|[^/]+\\.dispatch)\\.cpp$")
+          set_source_files_properties("${src}" PROPERTIES UNITY_GROUP "${family}_${batch}")
+          # MSBuild checks the original items for duplicate outputs even when batched.
+          set_property(SOURCE "${src}" APPEND PROPERTY VS_SETTINGS
+              "ObjectFileName=$(IntDir)${family}_%(Filename).obj")
+        endif()
+        math(EXPR count_${family} "${count_${family}} + 1")
+      endif()
+    endforeach()
+  endfunction()
+  ocv_world_batch_sources()
+endif()
+
 if(saved_enable_pch
     AND PCHSupport_FOUND
     AND CMAKE_CXX_COMPILER_ID STREQUAL "MSVC"
