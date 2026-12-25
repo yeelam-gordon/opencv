@@ -487,11 +487,13 @@ OCV_OPTION(INSTALL_TESTS            "Install accuracy and performance test binar
 # ===================================================
 OCV_OPTION(ENABLE_CCACHE              "Use ccache"                                               (UNIX AND (CMAKE_GENERATOR MATCHES "Makefile" OR CMAKE_GENERATOR MATCHES "Ninja" OR CMAKE_GENERATOR MATCHES "Xcode")) )
 OCV_OPTION(ENABLE_PRECOMPILED_HEADERS "Use precompiled headers"                                  MSVC IF (MSVC OR (NOT IOS AND NOT XROS AND NOT CMAKE_CROSSCOMPILING) ) )
-if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND BUILD_SHARED_LIBS
-    AND CMAKE_VS_PLATFORM_NAME MATCHES "^[Aa][Rr][Mm]64$" AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.18")
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND BUILD_SHARED_LIBS AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.18"
+    AND (CMAKE_VS_PLATFORM_NAME MATCHES "^[Aa][Rr][Mm]64$" OR (CMAKE_GENERATOR STREQUAL "Ninja" AND AARCH64)))
   option(OPENCV_WORLD_MSVC_BATCH "Batch related C++ sources in the MSVC ARM64 world DLL" OFF)
+  option(OPENCV_MSVC_SAMPLE_PCH "Reuse a private PCH across compatible C++ samples" OFF)
 else()
   set(OPENCV_WORLD_MSVC_BATCH OFF)
+  set(OPENCV_MSVC_SAMPLE_PCH OFF)
 endif()
 OCV_OPTION(ENABLE_DELAYLOAD           "Enable delayed loading of OpenCV DLLs"                    OFF VISIBLE_IF MSVC AND BUILD_SHARED_LIBS)
 OCV_OPTION(ENABLE_SOLUTION_FOLDERS    "Solution folder in Visual Studio or in other IDEs"        (MSVC_IDE OR CMAKE_GENERATOR MATCHES Xcode) )
