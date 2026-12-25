@@ -7,6 +7,7 @@
 // cv::reduce: reduction of an n-dimensional array over any set of axes.
 
 #include "precomp.hpp"
+#include <opencv2/core/utils/parallel_for.private.hpp>
 #include "opencv2/core/hal/intrin.hpp"
 
 #include <algorithm>
@@ -362,7 +363,7 @@ template<typename A, class Op, class OpM> static void runHorizontal(const Plan& 
     if (w.serial)
         body(Range(0, (int)w.nitems));
     else
-        parallel_for_(Range(0, (int)w.nitems), body, w.nstripes);
+        cv::detail::ParallelBodyRef::run(Range(0, (int)w.nitems), body, w.nstripes);
 }
 
 // Vertical mode: the innermost axis is kept; each item accumulates whole rows of a chunk of it.
@@ -418,7 +419,7 @@ template<typename A, class Op, class OpM> static void runVertical(const Plan& pl
     if (w.serial)
         body(Range(0, (int)w.nitems));
     else
-        parallel_for_(Range(0, (int)w.nitems), body, w.nstripes);
+        cv::detail::ParallelBodyRef::run(Range(0, (int)w.nitems), body, w.nstripes);
 }
 
 // Adapters that give the plain operations and the shifted-exp pass one interface.

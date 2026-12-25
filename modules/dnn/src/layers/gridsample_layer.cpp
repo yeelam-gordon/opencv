@@ -5,6 +5,7 @@
 // Third party copyrights are property of their respective owners.
 
 #include "../precomp.hpp"
+#include <opencv2/core/utils/parallel_for.private.hpp>
 #include <opencv2/dnn/detail/layers_detection.hpp>
 
 // Dispatch infrastructure for the SIMD GridSample kernels.
@@ -130,7 +131,7 @@ static inline void gridSampleComputeRows(
     };
 
     int nstripes = Hout * C * N;
-    parallel_for_(Range(0, nstripes), [&](const Range& range) {
+    cv::detail::ParallelBodyRef::run(Range(0, nstripes), [&](const Range& range) {
         for (int row = range.start; row < range.end; row++) {
             int n = row / (Hout * C);
             int c = (row - n * Hout * C) / Hout;
@@ -311,7 +312,7 @@ static inline void gridSampleCompute3D(
     };
 
     int nstripes = Dout * Hout * C * N;
-    parallel_for_(Range(0, nstripes), [&](const Range& range) {
+    cv::detail::ParallelBodyRef::run(Range(0, nstripes), [&](const Range& range) {
         for (int slice = range.start; slice < range.end; slice++) {
             int n = slice / (Dout * Hout * C);
             int c = (slice - n * Dout * Hout * C) / (Dout * Hout);

@@ -3,6 +3,7 @@
 // of this distribution and at http://opencv.org/license.html.
 
 #include "../precomp.hpp"
+#include <opencv2/core/utils/parallel_for.private.hpp>
 #include <opencv2/dnn/detail/layers_indexing.hpp>
 #include "../op_inf_engine.hpp"
 #include "../ie_ngraph.hpp"
@@ -159,7 +160,7 @@ public:
 
         size_t total = indices_mat.total();
         double nstripes = (size_t)total * ndims * (1 / 1024.0);
-        parallel_for_(Range(0, total), fn, nstripes);
+        cv::detail::ParallelBodyRef::run(Range(0, total), fn, nstripes);
     }
 
     template<typename... Args>

@@ -4,6 +4,7 @@
 
 #include "../precomp.hpp"
 #include <opencv2/dnn/detail/layers_arithmetic.hpp>
+#include <opencv2/core/utils/parallel_for.private.hpp>
 
 #include "../net_impl.hpp"
 #include "../adjacency_graph.hpp"
@@ -190,6 +191,7 @@ class NaryEltwiseLayerImpl CV_FINAL : public NaryEltwiseLayer
 {
     NaryEltwiseHelper helper;
     bool computeInNCHW = false;
+
 public:
     std::string operation;
 
@@ -626,47 +628,55 @@ public:
         return outputs[0] == DATA_LAYOUT_BLOCK ? netimpl_->defaultC0 : 0;
     }
 
+    // Plan the broadcast once without specializing the vector operations for each functor.
+    struct BinaryPlan
+    {
+        std::vector<int> shape;
+        std::vector<size_t> step1, step2, step;
+        int plane_size = 1;
+        size_t nplanes = 1;
+
+        BinaryPlan(int ndims, const std::vector<int>& shape_in, const std::vector<size_t>& step1_in,
+                   const std::vector<size_t>& step2_in, const std::vector<size_t>& step_in)
+            : shape(shape_in.begin(), shape_in.begin() + ndims),
+              step1(step1_in.begin(), step1_in.begin() + ndims),
+              step2(step2_in.begin(), step2_in.begin() + ndims),
+              step(step_in.begin(), step_in.begin() + ndims)
+        {
+            // Collapse consecutive dims that are contiguous in all three tensors.
+            for (int k = ndims - 2; k >= 0; --k) {
+                const size_t width = shape[k + 1];
+                if (step1[k] == width * step1[k + 1] && step2[k] == width * step2[k + 1] &&
+                    step[k] == width * step[k + 1]) {
+                    shape[k] *= shape[k + 1];
+                    step1[k] = step1[k + 1];
+                    step2[k] = step2[k + 1];
+                    step[k] = step[k + 1];
+                    shape.erase(shape.begin() + k + 1);
+                    step1.erase(step1.begin() + k + 1);
+                    step2.erase(step2.begin() + k + 1);
+                    step.erase(step.begin() + k + 1);
+                }
+            }
+            if (!shape.empty()) {
+                plane_size = shape.back();
+                nplanes = std::accumulate(shape.begin(), shape.end() - 1, 1, std::multiplies<size_t>());
+            }
+        }
+    };
+
     template <typename T, typename RESULT_T, typename Functor>
     void binary_forward_impl(const Functor& op, int ndims, const std::vector<int>& shape_in,
                              const char* data1, const std::vector<size_t>& step1_in,
                              const char* data2, const std::vector<size_t>& step2_in,
                              char* data, const std::vector<size_t>& step_in, size_t block_size) {
-        // Collapse consecutive dims that are contiguous in all three tensors.
-        std::vector<int> shape(shape_in.begin(), shape_in.begin() + ndims);
-        std::vector<size_t> step1(step1_in.begin(), step1_in.begin() + ndims);
-        std::vector<size_t> step2(step2_in.begin(), step2_in.begin() + ndims);
-        std::vector<size_t> step (step_in .begin(), step_in .begin() + ndims);
-        for (int k = (int)shape.size() - 2; k >= 0; k--) {
-            size_t e1 = (size_t)shape[k + 1] * step1[k + 1];
-            size_t e2 = (size_t)shape[k + 1] * step2[k + 1];
-            size_t e  = (size_t)shape[k + 1] * step [k + 1];
-            if (step1[k] == e1 && step2[k] == e2 && step[k] == e) {
-                shape[k] *= shape[k + 1];
-                step1[k] = step1[k + 1];
-                step2[k] = step2[k + 1];
-                step [k] = step [k + 1];
-                shape.erase(shape.begin() + k + 1);
-                step1.erase(step1.begin() + k + 1);
-                step2.erase(step2.begin() + k + 1);
-                step .erase(step .begin() + k + 1);
-            }
-        }
-        ndims = (int)shape.size();
-
-        size_t dp1 = 0, dp2 = 0, dp = 0;
-        int plane_size = 1;
-        size_t nplanes = 1;
-
-        if (ndims >= 1) {
-            dp1 = step1.back() / sizeof(T);
-            dp2 = step2.back() / sizeof(T);
-            dp = step.back() / sizeof(RESULT_T);
-            plane_size = shape.back();
-
-            if (ndims >= 2) {
-                nplanes = std::accumulate(shape.begin(), shape.end() - 1, 1, std::multiplies<size_t>());
-            }
-        }
+        const BinaryPlan plan(ndims, shape_in, step1_in, step2_in, step_in);
+        const size_t dp1 = ndims ? plan.step1.back() / sizeof(T) : 0;
+        const size_t dp2 = ndims ? plan.step2.back() / sizeof(T) : 0;
+        const size_t dp = ndims ? plan.step.back() / sizeof(RESULT_T) : 0;
+        const int plane_size = plan.plane_size;
+        const size_t nplanes = plan.nplanes;
+        ndims = (int)plan.shape.size();
 
         if (nplanes == 1) { // parallelize within the plane
             const T* ptr1 = (const T*)data1;
@@ -694,7 +704,7 @@ public:
             };
 
             double nstripes = plane_size * (1.0 / double(block_size));
-            parallel_for_(Range(0, plane_size), worker, nstripes);
+            cv::detail::ParallelBodyRef::run(Range(0, plane_size), worker, nstripes);
         } else { // parallelize across planes
             auto worker = [&](const Range &r) {
                 for (int plane_idx = r.start; plane_idx < r.end; plane_idx++) {
@@ -703,11 +713,11 @@ public:
                     char* ptr_ = data;
                     size_t idx = plane_idx;
                     for (int k = ndims - 2; k >= 0; k--) {
-                        size_t next_idx = idx / shape[k];
-                        size_t i_k = (int)(idx - next_idx * shape[k]);
-                        ptr1_ += i_k * step1[k];
-                        ptr2_ += i_k * step2[k];
-                        ptr_ += i_k * step[k];
+                        size_t next_idx = idx / plan.shape[k];
+                        size_t i_k = (int)(idx - next_idx * plan.shape[k]);
+                        ptr1_ += i_k * plan.step1[k];
+                        ptr2_ += i_k * plan.step2[k];
+                        ptr_ += i_k * plan.step[k];
                         idx = next_idx;
                     }
 
@@ -742,7 +752,7 @@ public:
             double nstripes = (double)nplanes * plane_size * sizeof(T) / 16384.0;
             if (nstripes < 1.0) nstripes = 1.0;
             (void)block_size;
-            parallel_for_(Range(0, nplanes), worker, nstripes);
+            cv::detail::ParallelBodyRef::run(Range(0, nplanes), worker, nstripes);
         }
     }
 
@@ -820,7 +830,7 @@ public:
                 }
             };
             double nstripes = plane_size * (1.0 / double(block_size));
-            parallel_for_(Range(0, plane_size), worker, nstripes);
+            cv::detail::ParallelBodyRef::run(Range(0, plane_size), worker, nstripes);
         } else { // parallelize across the plane
             auto worker = [&](const Range &r) {
                 AutoBuffer<char*> buf_ptrs(steps.size());
@@ -877,7 +887,7 @@ public:
             double nstripes = (double)nplanes * plane_size * sizeof(T) / 16384.0;
             if (nstripes < 1.0) nstripes = 1.0;
             (void)block_size;
-            parallel_for_(Range(0, nplanes), worker, nstripes);
+            cv::detail::ParallelBodyRef::run(Range(0, nplanes), worker, nstripes);
         }
     }
 
@@ -965,7 +975,7 @@ public:
                 }
             };
             double nstripes = plane_size * (1.0 / double(block_size));
-            parallel_for_(Range(0, plane_size), worker, nstripes);
+            cv::detail::ParallelBodyRef::run(Range(0, plane_size), worker, nstripes);
         } else { // parallelize across planes
             auto worker = [&](const Range &r) {
                 for (int plane_idx = r.start; plane_idx < r.end; plane_idx++) {
@@ -1018,7 +1028,7 @@ public:
             double nstripes = (double)nplanes * plane_size * (sizeof(T_INP1) + sizeof(T_OUT)) / 16384.0;
             if (nstripes < 1.0) nstripes = 1.0;
             (void)block_size;
-            parallel_for_(Range(0, nplanes), worker, nstripes);
+            cv::detail::ParallelBodyRef::run(Range(0, nplanes), worker, nstripes);
         }
     }
 
