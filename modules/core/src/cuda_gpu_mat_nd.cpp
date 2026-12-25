@@ -3,6 +3,7 @@
 // of this distribution and at http://opencv.org/license.html.
 
 #include "precomp.hpp"
+#include "opencv2/core/private.cuda.hpp"
 
 using namespace cv;
 using namespace cv::cuda;

@@ -48,6 +48,7 @@
 // */
 
 #include "precomp.hpp"
+#include "opencv2/core/cuda.hpp"
 #include "opencl_kernels_core.hpp"
 
 namespace cv

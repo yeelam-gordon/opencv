@@ -56,12 +56,16 @@
 #include "cvconfig.h"
 
 #include "opencv2/core/utility.hpp"
+#ifdef HAVE_CUDA
 #include "opencv2/core/cuda.hpp"
+#endif
 #include "opencv2/core/opengl.hpp"
 #include "opencv2/core/va_intel.hpp"
 
 #include "opencv2/core/private.hpp"
+#ifdef HAVE_CUDA
 #include "opencv2/core/private.cuda.hpp"
+#endif
 #ifdef HAVE_OPENCL
 #include "opencv2/core/ocl.hpp"
 #endif

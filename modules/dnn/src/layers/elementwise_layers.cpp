@@ -41,6 +41,7 @@
 //M*/
 
 #include "../precomp.hpp"
+#include <opencv2/core/ocl.hpp>
 #include <opencv2/dnn/detail/layers_activation.hpp>
 #include <opencv2/dnn/detail/layers_unary.hpp>
 #include "layers_common.hpp"

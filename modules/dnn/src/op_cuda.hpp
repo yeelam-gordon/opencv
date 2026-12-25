@@ -18,7 +18,9 @@
 
 #include <opencv2/dnn/shape_utils.hpp>
 #include <opencv2/core.hpp>
+#ifdef HAVE_CUDA
 #include <opencv2/core/cuda.hpp>
+#endif
 
 #include <cstddef>
 #include <memory>

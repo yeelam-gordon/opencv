@@ -42,6 +42,7 @@
 //M*/
 
 #include "precomp.hpp"
+#include "opencv2/core/private.cuda.hpp"
 #include <map>
 
 using namespace cv;

@@ -82,7 +82,9 @@
 #include <set>
 #include <iterator>
 
+#ifdef HAVE_OPENCL
 #include <opencv2/core/ocl.hpp>
+#endif
 #include <opencv2/core/opencl/ocl_defs.hpp>
 
 #include <opencv2/core/utils/trace.hpp>

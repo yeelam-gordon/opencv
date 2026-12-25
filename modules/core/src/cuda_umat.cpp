@@ -7,6 +7,7 @@
 // CUDA-backed MatAllocator for UMat (Phase P1): synchronous host<->device transfers.
 
 #include "precomp.hpp"
+#include "opencv2/core/private.cuda.hpp"
 
 namespace cv { namespace cuda {
 

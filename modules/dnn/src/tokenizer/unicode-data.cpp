@@ -10,7 +10,8 @@
 
 namespace cv { namespace dnn {
 
-const std::initializer_list<std::pair<uint32_t, uint16_t>> unicode_ranges_flags = {  // start, flags // last=next_start-1
+// Give the backing arrays static storage without generating thousands of startup assignments.
+static constexpr std::initializer_list<std::pair<uint32_t, uint16_t>> flags_data = {  // start, flags // last=next_start-1
 {0x000000, 0x0080},
 {0x000020, 0x0008},
 {0x000021, 0x0020},
@@ -2286,6 +2287,8 @@ const std::initializer_list<std::pair<uint32_t, uint16_t>> unicode_ranges_flags 
 {0x110000, 0x0000},
 };
 
+const std::initializer_list<std::pair<uint32_t, uint16_t>> unicode_ranges_flags = flags_data;
+
 const std::unordered_set<uint32_t> unicode_set_whitespace = {
 0x000009,
 0x00000A,
@@ -2315,7 +2318,7 @@ const std::unordered_set<uint32_t> unicode_set_whitespace = {
 };
 
 // list is always in ascending order, to enable binary search
-const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_lowercase = {
+static constexpr std::initializer_list<std::pair<uint32_t, uint32_t>> lowercase_data = {
 {0x000041, 0x000061},
 {0x000042, 0x000062},
 {0x000043, 0x000063},
@@ -3752,7 +3755,9 @@ const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_lowercase
 };
 
 // list is always in ascending order, to enable binary search
-const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_uppercase = {
+const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_lowercase = lowercase_data;
+
+static constexpr std::initializer_list<std::pair<uint32_t, uint32_t>> uppercase_data = {
 {0x000061, 0x000041},
 {0x000062, 0x000042},
 {0x000063, 0x000043},
@@ -5205,7 +5210,9 @@ const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_uppercase
 {0x01E943, 0x01E921},
 };
 
-const std::initializer_list<range_nfd> unicode_ranges_nfd = {  // start, last, nfd
+const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_map_uppercase = uppercase_data;
+
+static constexpr std::initializer_list<range_nfd> nfd_data = {  // start, last, nfd
 {0x000000, 0x000000, 0x000000},
 {0x0000C0, 0x0000C5, 0x000041},
 {0x0000C7, 0x0000C7, 0x000043},
@@ -7036,7 +7043,9 @@ const std::initializer_list<range_nfd> unicode_ranges_nfd = {  // start, last, n
 {0x02FA1D, 0x02FA1D, 0x02A600},
 };
 
-const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_ranges_spacing_mark = {  // first, last
+const std::initializer_list<range_nfd> unicode_ranges_nfd = nfd_data;
+
+static constexpr std::initializer_list<std::pair<uint32_t, uint32_t>> spacing_mark_data = {  // first, last
 {0x000488, 0x000489},
 {0x000903, 0x000903},
 {0x00093B, 0x00093B},
@@ -7225,5 +7234,7 @@ const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_ranges_spacin
 {0x01D165, 0x01D166},
 {0x01D16D, 0x01D172},
 };
+
+const std::initializer_list<std::pair<uint32_t, uint32_t>> unicode_ranges_spacing_mark = spacing_mark_data;
 
 }}

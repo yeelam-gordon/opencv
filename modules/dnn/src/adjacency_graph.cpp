@@ -6,6 +6,8 @@
 
 #include "precomp.hpp"
 #include "adjacency_graph.hpp"
+#include <map>
+#include <typeindex>
 
 namespace cv { namespace dnn {
 CV__DNN_INLINE_NS_BEGIN

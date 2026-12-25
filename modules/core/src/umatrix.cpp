@@ -40,6 +40,7 @@
 //M*/
 
 #include "precomp.hpp"
+#include "opencv2/core/cuda.hpp"
 #include "opencl_kernels_core.hpp"
 #include "umatrix.hpp"
 #include "accel/accel_impl.hpp"
