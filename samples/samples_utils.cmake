@@ -1,3 +1,17 @@
+function(ocv_sample_group_pch group)
+  if(NOT OPENCV_MSVC_CLEAN_BUILD OR NOT TARGET opencv_cpp_sample_pch)
+    return()
+  endif()
+  # Each directory has its own include search order; reuse only within that directory.
+  set(owner "opencv_${group}_sample_pch")
+  file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/sample_pch.cpp" CONTENT "// PCH owner\n")
+  add_library(${owner} OBJECT "${CMAKE_CURRENT_BINARY_DIR}/sample_pch.cpp")
+  if(TARGET Threads::Threads AND NOT OPENCV_EXAMPLES_DISABLE_THREADS)
+    target_link_libraries(${owner} PRIVATE Threads::Threads)
+  endif()
+  target_precompile_headers(${owner} PRIVATE <opencv2/core.hpp> <opencv2/imgproc.hpp> ${ARGN})
+endfunction()
+
 # Utility function: adds sample executable target with name "example_<group>_<file_name>"
 # Usage:
 #   ocv_define_sample(<output target> <relative filename> <group>)
@@ -8,6 +22,9 @@ function(ocv_define_sample out_target source sub)
     message(STATUS "Example: ${the_target}    (${source})")
   endif()
   add_executable(${the_target} "${source}")
+  if(OPENCV_MSVC_CLEAN_BUILD AND (sub STREQUAL "dnn" OR sub STREQUAL "tapi") AND TARGET opencv_${sub}_sample_pch)
+    target_precompile_headers(${the_target} REUSE_FROM opencv_${sub}_sample_pch)
+  endif()
   if(TARGET Threads::Threads AND NOT OPENCV_EXAMPLES_DISABLE_THREADS)
     target_link_libraries(${the_target} PRIVATE Threads::Threads)
   endif()

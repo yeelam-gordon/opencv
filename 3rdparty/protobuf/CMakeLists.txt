@@ -151,6 +151,13 @@ append_if_exist(Protobuf_SRCS
 include_directories(BEFORE "${PROTOBUF_ROOT}/src")  # ensure using of own headers: https://github.com/opencv/opencv/issues/13328
 
 add_library(libprotobuf STATIC ${OPENCV_3RDPARTY_EXCLUDE_FROM_ALL} ${Protobuf_SRCS})
+if(OPENCV_MSVC_CLEAN_BUILD)
+  set_target_properties(libprotobuf PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 5)
+  # Isolate Windows macros and leave the largest units independently schedulable.
+  foreach(unit IN ITEMS io/io_win32.cc descriptor.cc descriptor.pb.cc generated_message_reflection.cc wire_format.cc)
+    set_source_files_properties("${PROTOBUF_ROOT}/src/google/protobuf/${unit}" PROPERTIES SKIP_UNITY_BUILD_INCLUSION ON)
+  endforeach()
+endif()
 target_include_directories(libprotobuf SYSTEM PUBLIC $<BUILD_INTERFACE:${PROTOBUF_ROOT}/src>)
 set_target_properties(libprotobuf
     PROPERTIES

@@ -20,6 +20,7 @@ endif()
 
 project(tapi_samples)
 ocv_include_modules_recurse(${OPENCV_TAPI_SAMPLES_REQUIRED_DEPS})
+ocv_sample_group_pch(tapi <opencv2/imgcodecs.hpp> <opencv2/videoio.hpp> <opencv2/highgui.hpp>)
 file(GLOB all_samples RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} *.cpp)
 foreach(sample_filename ${all_samples})
   ocv_define_sample(tgt ${sample_filename} tapi)
